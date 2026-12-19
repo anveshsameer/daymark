@@ -190,6 +190,17 @@ test('time suggestion distinguishes missing estimates from no task that fits', (
   assert.equal(getTimeSuggestion(tooLong, 30, monday).reason, 'no-fit');
 });
 
+test('no-fit guidance uses only the shortest open, estimated task', () => {
+  const tasks = [
+    { estimateMinutes: 2, completed: true },
+    { estimateMinutes: null, completed: false },
+    { estimateMinutes: 120, completed: false },
+    { estimateMinutes: 8, completed: false },
+  ];
+  assert.deepEqual(getTimeSuggestion(tasks, 5, monday),
+    { task: null, reason: 'no-fit', shortestMinutes: 8 });
+});
+
 test('saveTasks and loadTasks round-trip a task list through local storage', () => {
   const records = new Map();
   const storage = {

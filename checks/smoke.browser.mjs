@@ -109,6 +109,7 @@ test('Daymark in a disposable Chrome profile', { timeout: 35000 }, async t => {
   await click('[data-filter="time"]');
   await selectTime(10);
   assert.match(await read('#time-empty-title'), /Nothing fits in 10 minutes/);
+  assert.match(await read('#time-empty-copy'), /15 minutes/);
   await selectTime(15);
   assert.equal(await read('#suggested-task .task-title'), 'Try <b>editing</b>');
   await click('#suggested-task .complete-button');
@@ -170,6 +171,33 @@ test('Daymark in a disposable Chrome profile', { timeout: 35000 }, async t => {
   await setDay(23);
   assert.equal(await evaluate('document.activeElement.dataset.filter'), 'today');
   t.diagnostic('Overdue and future ranking, midnight focus retention and fallback passed');
+
+  await setDay(24);
+  const beforeEdit = await evaluate(`localStorage.getItem('${key}')`);
+  await evaluate('document.querySelector("#task-list [data-action=edit]").focus()');
+  await press('Enter');
+  await evaluate('document.activeElement.value = "Draft across midnight"');
+  await setDay(25);
+  assert.equal(await evaluate('document.activeElement.value'), 'Draft across midnight');
+  await press('Escape');
+  assert.equal(await evaluate('document.activeElement.dataset.filter'), 'today');
+  assert.equal(await evaluate(`localStorage.getItem('${key}')`), beforeEdit);
+
+  await evaluate(`localStorage.setItem('${key}', '[]')`);
+  await navigate(url);
+  await send('Emulation.setDeviceMetricsOverride', { width: 320, height: 850, deviceScaleFactor: 1, mobile: false });
+  await add('W'.repeat(160), 120);
+  assert.equal(await evaluate('document.documentElement.scrollWidth'), 320);
+  await click('[data-filter=time]');
+  await selectTime(90);
+  assert.match(await read('#time-empty-copy'), /120 minutes/);
+  await add('Short gap', 8);
+  await click('[data-filter=time]');
+  await selectTime(5);
+  assert.match(await read('#time-empty-copy'), /10 minutes/);
+  await selectTime(10);
+  assert.equal(await read('#suggested-task .task-title'), 'Short gap');
+  t.diagnostic('Editor rollover, long title and no-fit guidance passed');
   const damaged = '[{"id":"a"}]';
   await evaluate(`localStorage.setItem('${key}', ${JSON.stringify(damaged)})`);
   await navigate(url);
@@ -182,9 +210,18 @@ test('Daymark in a disposable Chrome profile', { timeout: 35000 }, async t => {
   assert.equal(await read('#task-count'), '0 tasks open');
   t.diagnostic('Malformed test data survived temporary changes and reload unchanged');
 
-  await navigate(new URL('../index.html', import.meta.url).href);
+  const fileURL = new URL('../index.html', import.meta.url).href;
+  await navigate(fileURL);
   for (const [id, hidden] of [['planner', false], ['launch-help', true], ['file-note', false]]) {
     assert.equal(await evaluate(`document.getElementById('${id}').hidden`), hidden, id);
   }
-  t.diagnostic('Direct file startup passed in the same disposable profile');
+  assert.equal(await evaluate(`localStorage.getItem('${key}')`), null);
+  await add('File fixture', 15);
+  assert.equal(await evaluate('location.href'), fileURL);
+  await navigate(fileURL);
+  await click('[data-filter=all]');
+  assert.equal(await read('#task-list .task-title'), 'File fixture');
+  await navigate(url);
+  assert.equal(await evaluate(`localStorage.getItem('${key}')`), damaged);
+  t.diagnostic('Direct file add and reload passed independently of loopback storage');
 });

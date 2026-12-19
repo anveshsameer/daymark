@@ -34,3 +34,10 @@ Node module-load hooks changed the comparator only in memory. The working source
 | Return zero instead of comparing estimates | 1 failed, 24 passed. The shorter-estimate case kept the first, longer task. |
 
 The [final suite](04-test-results.md) ran against the original comparator. Remaining trade-offs include the lack of an atomic multi-tab transaction, a manual repair interface, and full assistive-technology verification. No deliberate failure was pushed to a remote.
+
+### Pre-publication review · 2026-12-19
+
+- A stored date in year 0099 rendered as 1999. Rendering now uses the ISO date in UTC so the label retains the stored day. Local time still determines Today and Overdue. Both forms limit years to the supported four digits.
+- Simulated midnight replaced the editor's original button. Escape left focus away from the current filter when the task disappeared. Cancel, close and Escape now restore the matching Edit button or the active filter.
+- The no-fit prompt asked people to increase the window even at the maximum setting. It now identifies the next useful preset or suggests splitting a longer task. The ranking of eligible tasks is unchanged.
+- The initial browser fixture still contained a five-minute task. A separate synthetic list now isolates each no-fit check. See the [verification record](04-test-results.md).

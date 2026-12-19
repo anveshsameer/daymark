@@ -9,7 +9,7 @@ Daymark is a local-first daily planner for the Build with Codex one-month challe
 - Add, edit, complete, and delete tasks.
 - Set high, medium, or low priority, an optional due date, and an optional minute estimate.
 - View tasks due today, incomplete overdue tasks, or every task.
-- Use **I have time** to pick a window. Tasks need an estimate no longer than the window. Overdue tasks come first, followed by today, future dates, and undated tasks. Within a group, higher priority wins, followed by earlier dates, shorter estimates and finally original list order. The view distinguishes missing estimates from no fit.
+- Use **I have time** to pick a window. Tasks need an estimate no longer than the window. Overdue tasks come first, followed by today, future dates, and undated tasks. Within a group, higher priority wins, followed by earlier dates, shorter estimates and finally original list order. If nothing fits, Daymark shows the smallest available window that would work. If even 90 minutes is too short, it shows the shortest open estimate and suggests splitting the work. Missing estimates have a separate prompt.
 - The local date, filters and suggestion refresh at midnight and when you return to the tab. This refresh leaves drafts and saved tasks alone.
 - Store tasks in this browser's `localStorage` on the current device.
 - Responsive layout with keyboard-accessible controls, visible focus states, native form fields, a skip link, a native edit dialog, and live status updates.
@@ -67,9 +67,9 @@ Two additional commands are available.
 - `npm run test:browser` runs a headless smoke test with an installed Chrome or Chromium and a new disposable profile. It uses Node 22+ APIs. Set `CHROME_PATH` to an absolute executable path if needed. Missing Chrome skips the test unless `REQUIRE_BROWSER=1` is set.
 - `npm run verify:copy` copies the app and test inputs into an empty temporary folder. It runs the default suite in UTC, America/New_York and Pacific/Auckland, then requires the browser test. It removes its test copy afterward. No package or browser downloads are involved.
 
-The Chrome check also exercises keyboard navigation, title validation, focus after midnight, competing recommendations and page width across all filters. It does not test a screen reader.
+The Chrome check verifies add and reload in a disposable file preview with storage separate from the loopback origin. It also exercises keyboard navigation, title validation, focus after midnight, competing recommendations and page width across all filters. It does not test a screen reader.
 
-See [dated test results](docs/04-test-results.md) for the scope of automated Chrome checks and remaining manual checks. The [local evidence index](EVIDENCE.md) connects the eight stages to files and recorded work.
+See [dated test results](docs/04-test-results.md) for the scope of automated Chrome checks and remaining manual checks. A [fresh local clone](docs/07-ship.md) of the first commit passed the suite in three time zones and the isolated Chrome test. The [local evidence index](EVIDENCE.md) connects the eight stages to files and recorded work.
 
 ## Data and limitations
 
@@ -78,5 +78,7 @@ The app saves to `localStorage`. Clearing site data, closing a private browsing 
 Keep task data, browser profiles and raw Codex records outside the project. The [ignore rules](.gitignore) help prevent accidental staging. Review filenames, contents and [Git identity](docs/07-ship.md#before-the-first-commit) before sharing any history.
 
 If a saved list is partly damaged, the planner shows only valid tasks with unique IDs. Unreadable lists show an empty temporary view. In both cases saving pauses to protect the original data. A warning also appears if storage is unavailable or changes in another tab before a save. **Copy any unsaved changes before reloading.** There is no automatic repair or cross-tab merge. Avoid editing the same list in two tabs at once.
+
+A different path on the same web origin can share the same storage. Use a dedicated origin for a hosted copy and avoid entering sensitive information on shared devices.
 
 There is no sync, backup, collaboration, recurrence, import/export, or notification service. Suggestions rank tasks without reserving calendar time. See [local shipping status](docs/07-ship.md) for what was verified and what still needs owner approval.

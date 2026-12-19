@@ -42,6 +42,16 @@ Firefox was not found at the checked locations. Safari was present but isolated 
 
 The [owner-reported file preview](../README.md#manual-verification-in-the-direct-file-preview) covered add, reload via All, title and priority edits, completion, deletion, Today/Overdue/All, a **15-minute estimate in a 30-minute window**, no fit at five minutes and missing estimates. Synthetic tasks were removed. Browser version, OS and exact execution time for that manual pass were not recorded. It predates this round.
 
+### Fresh local clone · 2026-12-19
+
+From [commit 76cbc3b](07-ship.md), Node v26.10.0 on macOS ran `npm test` with TZ set to UTC, America/New_York and Pacific/Auckland. Each run passed 45/45. With REQUIRE_BROWSER=1, `npm run test:browser` passed 1/1 in Chrome 159.0.8154.108. Zero failures or skips. npm ran offline. The tests used disposable synthetic data, temporary loopback ports and a fresh headless profile. Chrome disabled background networking and blocked external hostname resolution. No system-wide network isolation or packet capture was performed.
+
+### Pre-publication working tree · 2026-12-19
+
+The isolated copy of the updated source passed all 47 tests in each of UTC, America/New_York and Pacific/Auckland on Node v26.10.0. The two additions cover calendar date labels and the shortest eligible estimate when no task fits. The date test also passed separately under Pacific/Apia, including the skipped local day of 2011-12-30. Server checks now include HEAD and refusal of private evidence and Git paths.
+
+Required headless Chrome 159.0.8154.108 passed 1/1. New assertions cover a draft across simulated midnight, Escape focus fallback and unchanged storage, a 160-character title at 320 CSS px, an 8-minute task with a 5-minute window, and a 120-minute task at the largest preset. The disposable file preview added and reloaded a synthetic task independently of the HTTP fixture. No tests failed or skipped in this clean-copy run. The earlier 45-test clone result applies only to the first commit.
+
 ### Outstanding checks
 
 Node 22 and 24, Linux and Windows execution, hosted CI, a clean public clone and a released artifact were not tested. See [automation](08-automate.md) and [shipping](07-ship.md).

@@ -47,7 +47,11 @@ test('loopback server serves only the planner assets and disables caching', asyn
     assert.equal(response.headers.get('cache-control'), 'no-store');
     assert.equal(await response.text(), await readFile(new URL('../' + filename, import.meta.url), 'utf8'));
   }
-  for (const path of ['/package.json', '/README.md', '/..%2Fpackage.json', '/server.js', '/EVIDENCE.md']) {
+  const head = await fetch(base + '/index.html', { method: 'HEAD' });
+  assert.equal(head.status, 200);
+  assert.equal(await head.text(), '');
+  for (const path of ['/package.json', '/README.md', '/..%2Fpackage.json', '/server.js', '/EVIDENCE.md',
+    '/.private/Daymark-evidence-pack.pdf', '/.private/Daymark-evidence-pack.md', '/.git/config']) {
     const response = await fetch(base + path);
     assert.equal(response.status, 404, path);
     await response.text();

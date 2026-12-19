@@ -51,9 +51,10 @@ function formatToday(date = new Date()) {
 
 function formatDueDate(value) {
   if (!value) return 'No due date';
-  const [year, month, day] = value.split('-').map(Number);
-  return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
-    .format(new Date(year, month - 1, day));
+  // Parse and display the same calendar date, even if the local zone skipped that day.
+  return new Intl.DateTimeFormat(undefined, {
+    month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
+  }).format(new Date(value));
 }
 
 function showStatus(message) {
@@ -166,14 +167,20 @@ function renderTimeSuggestion(now) {
     return;
   }
 
+  if (result.reason === 'no-fit') {
+    const next = Array.from(availableMinutes.options, option => Number(option.value))
+      .find(value => value >= result.shortestMinutes);
+    timeEmptyTitle.textContent = `Nothing fits in ${minutes} minutes.`;
+    timeEmptyCopy.textContent = next
+      ? `Try ${next} minutes when you have more time, or add a shorter task.`
+      : `Your shortest estimated open task takes ${result.shortestMinutes} minutes. Try splitting it into smaller tasks.`;
+    return;
+  }
+
   const messages = {
     'missing-estimates': [
       'Estimates make this view work.',
       'Add minutes to an open task with Edit, then come back when you have time.',
-    ],
-    'no-fit': [
-      `Nothing fits in ${minutes} minutes.`,
-      'Try a larger window, or estimate a shorter task to make your next choice easier.',
     ],
     'no-incomplete': [
       'No open tasks to suggest.',
@@ -329,8 +336,16 @@ editForm.addEventListener('submit', (event) => {
   }
 });
 
-document.querySelector('#close-dialog').addEventListener('click', () => dialog.close());
-document.querySelector('#cancel-edit').addEventListener('click', () => dialog.close());
+function cancelEdit(event) {
+  event.preventDefault();
+  dialog.close();
+  // A day refresh can replace the original button while the editor is open.
+  restoreTaskFocus(editForm.elements.id.value, 'edit');
+}
+
+dialog.addEventListener('cancel', cancelEdit);
+document.querySelector('#close-dialog').addEventListener('click', cancelEdit);
+document.querySelector('#cancel-edit').addEventListener('click', cancelEdit);
 
 // Suspended tabs may miss their timer. Catch up without saving or resetting forms.
 window.addEventListener('focus', refreshDay);

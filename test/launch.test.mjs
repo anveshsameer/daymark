@@ -203,6 +203,19 @@ function titles(list) {
   });
 }
 
+test('due labels preserve the stored calendar day and years below 100', () => {
+  const dates = ['0099-06-01', '2011-12-30'];
+  const { find, writes } = openDatedTasks(makeClock(), dates);
+  find('[data-filter="all"]').dispatchEvent(new Event('click'));
+  const formatter = new Intl.DateTimeFormat(undefined, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const cards = find('#task-list').children;
+  dates.forEach((value, i) => {
+    const details = cards[i].children[1].children[1];
+    assert.equal(details.children.at(-1).textContent, 'Overdue · ' + formatter.format(new Date(value)));
+  });
+  assert.deepEqual(writes, []);
+});
+
 test('local midnight updates the date and Today list on consecutive days without saving', () => {
   const clock = makeClock('2026-12-31T23:59:59.900');
   const { find, writes } = openDatedTasks(clock, ['2026-12-31', '2027-01-01', '2027-01-02']);

@@ -121,7 +121,10 @@ function getTimeSuggestion(tasks, availableMinutes, today = new Date()) {
   if (!estimated.length) return { task: null, reason: 'missing-estimates' };
 
   const matches = estimated.filter((task) => task.estimateMinutes <= available);
-  if (!matches.length) return { task: null, reason: 'no-fit' };
+  if (!matches.length) {
+    const shortestMinutes = estimated.reduce((min, task) => Math.min(min, task.estimateMinutes), Infinity);
+    return { task: null, reason: 'no-fit', shortestMinutes };
+  }
 
   const todayKey = dateKey(today);
   const ranked = [...matches].sort((first, second) => {
