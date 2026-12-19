@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="form-action 'none'; connect-src 'none'" />
+    <meta name="description" content="A private, local-first daily task planner." />
+    <title>Daymark — Daily Task Planner</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#planner">Skip to planner</a>
+    <header class="site-header">
+      <a class="brand" href="#planner" aria-label="Daymark home">
+        <span class="brand-mark" aria-hidden="true">✓</span>
+        <span>daymark</span>
+      </a>
+      <p class="privacy-note"><span aria-hidden="true">⌁</span> Stays on this device</p>
+    </header>
+
+    <section class="page-shell" id="launch-help" aria-labelledby="launch-title">
+      <h2 id="launch-title">Waiting for the planner to start</h2>
+      <p>If this message stays here, check that JavaScript is enabled and the project files are together.</p>
+      <p>Reload the page to retry. If you have the project folder, run <code>node server.js</code>
+        there and <a href="http://127.0.0.1:4173/">open the local planner</a>.</p>
+    </section>
+
+    <main id="planner" class="page-shell" hidden>
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">YOUR DAILY RHYTHM</p>
+        <h1 id="page-title">Make room for<br /><em>what matters.</em></h1>
+        <p class="today-label" id="today-label"></p>
+      </section>
+
+      <section class="planner-card" aria-labelledby="add-task-title">
+        <p class="launch-note" id="file-note" hidden>
+          This file has a separate task list. For consistent storage, use the
+          <a href="http://127.0.0.1:4173/">local planner</a> with <code>node server.js</code> running.
+        </p>
+        <p class="launch-note warning" id="storage-warning" role="alert" hidden>
+          Browser storage is unavailable. Changes are only in this tab and will be lost on reload.
+        </p>
+        <div class="planner-heading">
+          <div>
+            <p class="eyebrow">CAPTURE A TASK</p>
+            <h2 id="add-task-title">What needs your attention?</h2>
+          </div>
+          <span class="task-count" id="task-count">0 tasks</span>
+        </div>
+
+        <form class="task-form" id="task-form">
+          <div class="field title-field">
+            <label for="task-title">Task</label>
+            <input id="task-title" name="title" type="text" maxlength="160" autocomplete="off" placeholder="e.g. Outline the project brief" pattern=".*\S.*" title="Include at least one non-space character" required />
+          </div>
+          <div class="field compact-field">
+            <label for="task-priority">Priority</label>
+            <select id="task-priority" name="priority">
+              <option value="high">High</option>
+              <option value="medium" selected>Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+          <div class="field compact-field">
+            <label for="task-due-date">Due date <span class="optional">(optional)</span></label>
+            <input id="task-due-date" name="dueDate" type="date" />
+          </div>
+          <div class="field compact-field">
+            <label for="task-estimate">Minutes <span class="optional">(optional)</span></label>
+            <input id="task-estimate" name="estimateMinutes" type="number" min="1" step="1" inputmode="numeric" placeholder="30" />
+          </div>
+          <button class="add-button" type="submit"><span aria-hidden="true">+</span> Add task</button>
+        </form>
+      </section>
+
+      <section class="task-area" aria-labelledby="tasks-title">
+        <div class="task-toolbar">
+          <div>
+            <p class="eyebrow">YOUR LIST</p>
+            <h2 id="tasks-title">Keep momentum.</h2>
+          </div>
+          <nav class="filters" aria-label="Task filters">
+            <button type="button" class="filter-button is-active" data-filter="today" aria-pressed="true">Today</button>
+            <button type="button" class="filter-button" data-filter="overdue" aria-pressed="false">Overdue</button>
+            <button type="button" class="filter-button" data-filter="all" aria-pressed="false">All</button>
+            <button type="button" class="filter-button time-filter" data-filter="time" aria-pressed="false">I have time</button>
+          </nav>
+        </div>
+
+        <p class="screen-reader-only" id="task-status" aria-live="polite"></p>
+        <div id="task-list-region" aria-live="polite" aria-busy="false">
+          <div id="regular-task-view">
+            <ul class="task-list" id="task-list" aria-label="Tasks"></ul>
+            <section class="empty-state" id="empty-state" hidden aria-labelledby="empty-title">
+              <div class="empty-icon" aria-hidden="true">✦</div>
+              <h3 id="empty-title">A clear slate.</h3>
+              <p id="empty-copy">Add a task above to begin shaping your day.</p>
+            </section>
+          </div>
+          <section class="time-view" id="time-view" hidden aria-labelledby="time-view-title">
+            <div class="time-card">
+              <div>
+                <p class="eyebrow">DECIDE LESS. BEGIN SOONER.</p>
+                <h3 id="time-view-title">I have time for…</h3>
+                <p>We’ll surface one unfinished task that fits your window.</p>
+              </div>
+              <form class="time-form" id="time-form">
+                <label for="available-minutes">Available time</label>
+                <div class="time-controls">
+                  <select id="available-minutes" name="availableMinutes">
+                    <option value="5">5 minutes</option>
+                    <option value="10">10 minutes</option>
+                    <option value="15">15 minutes</option>
+                    <option value="30" selected>30 minutes</option>
+                    <option value="45">45 minutes</option>
+                    <option value="60">1 hour</option>
+                    <option value="90">90 minutes</option>
+                  </select>
+                  <button class="add-button" type="submit">Suggest a task</button>
+                </div>
+              </form>
+            </div>
+            <section class="suggestion" id="suggestion" hidden aria-labelledby="suggestion-title">
+              <p class="eyebrow">YOUR BEST NEXT MOVE</p>
+              <h3 id="suggestion-title">Start here.</h3>
+              <p id="suggestion-reason"></p>
+              <ul class="task-list suggestion-list" id="suggested-task" aria-label="Suggested task"></ul>
+            </section>
+            <section class="empty-state time-empty" id="time-empty" hidden aria-labelledby="time-empty-title">
+              <div class="empty-icon" aria-hidden="true">⌛</div>
+              <h3 id="time-empty-title">Nothing fits yet.</h3>
+              <p id="time-empty-copy"></p>
+            </section>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer>Built for focused days. Your tasks never leave this browser.</footer>
+
+    <dialog id="edit-dialog" aria-labelledby="edit-dialog-title">
+      <form class="edit-form" id="edit-form" method="dialog">
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow">REFINE A TASK</p>
+            <h2 id="edit-dialog-title">Edit task</h2>
+          </div>
+          <button class="icon-button" type="button" id="close-dialog" aria-label="Close edit task dialog">×</button>
+        </div>
+        <input id="edit-task-id" name="id" type="hidden" />
+        <div class="field">
+          <label for="edit-task-title">Task</label>
+          <input id="edit-task-title" name="title" type="text" maxlength="160" pattern=".*\S.*" title="Include at least one non-space character" required />
+        </div>
+        <div class="dialog-fields">
+          <div class="field">
+            <label for="edit-task-priority">Priority</label>
+            <select id="edit-task-priority" name="priority">
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="edit-task-due-date">Due date <span class="optional">(optional)</span></label>
+            <input id="edit-task-due-date" name="dueDate" type="date" />
+          </div>
+          <div class="field">
+            <label for="edit-task-estimate">Minutes <span class="optional">(optional)</span></label>
+            <input id="edit-task-estimate" name="estimateMinutes" type="number" min="1" step="1" inputmode="numeric" placeholder="30" />
+          </div>
+        </div>
+        <div class="dialog-actions">
+          <button class="secondary-button" type="button" id="cancel-edit">Cancel</button>
+          <button class="add-button" type="submit">Save changes</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="task-store.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

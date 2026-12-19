@@ -1,0 +1,11 @@
+{
+  "name": "daily-task-planner",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test",
+    "test:browser": "node --test checks/smoke.browser.mjs",
+    "verify:copy": "node checks/verify-copy.mjs"
+  }
+}

@@ -1,0 +1,45 @@
+name: Daymark checks
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24, 26]
+        timezone: [UTC, America/New_York, Pacific/Auckland]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - run: npm test
+        env:
+          TZ: ${{ matrix.timezone }}
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26
+          package-manager-cache: false
+      - name: Check for the runner's Chrome
+        run: which google-chrome
+      - run: npm run test:browser
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+          REQUIRE_BROWSER: '1'

@@ -1,0 +1,30 @@
+# Local settings, credentials and private working files
+.env
+.env.*
+!.env.example
+.npmrc
+*.pem
+*.key
+*.p12
+.private/
+
+# Codex session records and local evidence exports
+.codex/
+*.jsonl
+evidence/raw/
+evidence/private/
+
+# Disposable browser profiles and verification output
+daymark-chrome-*/
+daymark-copy-*/
+chrome-profile/
+*.log
+coverage/
+node_modules/
+
+# OS and editor leftovers
+.DS_Store
+._*
+Thumbs.db
+*.swp
+*~
